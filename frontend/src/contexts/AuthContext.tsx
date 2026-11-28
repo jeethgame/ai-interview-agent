@@ -83,9 +83,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         axios.defaults.headers.common['Authorization'] = `Bearer ${storedToken}`;
         try {
           const { data } = await axios.get<User>(`${API_URL}/auth/me`);
-          const resolvedRole: UserRole = (data.role && data.role !== 'candidate')
-            ? data.role
-            : (parsed.role && parsed.role !== 'candidate' ? parsed.role : data.role || 'candidate');
+          // Use role from backend (/auth/me); fallback to parsed.role, then 'candidate'
+          const resolvedRole: UserRole = (data.role as UserRole) || parsed.role || 'candidate';
           const updated = { ...parsed, ...data, role: resolvedRole };
           setUser(updated);
           localStorage.setItem(USER_KEY, JSON.stringify(updated));
